@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:hiddify/core/analytics/analytics_controller.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
@@ -115,7 +116,7 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
 
   await _init("translations", () => _awaitListened(container, translationsProvider.future));
 
-  await _init("database", () => _openDatabase(container));
+  if (!await _init("database", () => _openDatabase(container))) return;
 
   await _init("profile repository", () => _awaitListened(container, profileRepositoryProvider.future));
 
@@ -160,12 +161,7 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
   Logger.bootstrap.info("bootstrap took [${stopWatch.elapsedMilliseconds}ms]");
   stopWatch.stop();
 
-  runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: NativeSplash.cover(const App()),
-    ),
-  );
+  runApp(UncontrolledProviderScope(container: container, child: NativeSplash.cover(const App())));
 
   // the router removes the splash after the first frame of its real routes; this only lets the frames through
   // if that screen never comes
@@ -178,17 +174,26 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
 /// (after a downgrade) or broken (a failed migration, a damaged file) is left
 /// alone unless the user wipes it; the profiles that can still be read are then
 /// added back to the fresh database.
-Future<void> _openDatabase(ProviderContainer container) async {
+Future<bool> _openDatabase(ProviderContainer container) async {
   Future<void> open() => container.read(dbProvider).customSelect('SELECT 1').get();
   try {
     await open();
-    return;
+    return true;
   } on DbNewerThanAppException catch (e) {
     Logger.bootstrap.warning("database is newer than this app: $e");
     await _askWipeDb(container, e);
   } catch (e, stackTrace) {
     if (kIsWeb) rethrow;
     Logger.bootstrap.error("database can not be opened", e, stackTrace);
+    if (e is MissingPluginException || e is PlatformException) {
+      NativeSplash.remove();
+      showDbStartupFailure(
+        container.read(localePreferencesProvider),
+        container.read(translationsProvider).requireValue,
+        e,
+      );
+      return false;
+    }
     await _askWipeDb(container, e);
   }
 
@@ -215,6 +220,7 @@ Future<void> _openDatabase(ProviderContainer container) async {
   } catch (e, stackTrace) {
     Logger.bootstrap.error("adding back the salvaged profiles failed", e, stackTrace);
   }
+  return true;
 }
 
 Future<void> _askWipeDb(ProviderContainer container, Object error) async {

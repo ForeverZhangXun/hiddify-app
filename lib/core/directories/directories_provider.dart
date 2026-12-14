@@ -22,7 +22,7 @@ class AppDirectories extends _$AppDirectories with InfraLogger {
     if (kIsWeb) {
       return (baseDir: Directory("."), workingDir: Directory("."), tempDir: Directory("."));
     }
-    if (PlatformUtils.isIOS) {
+    if (PlatformUtils.isIOS || PlatformUtils.isHarmonyOS) {
       final paths = await _methodChannel.invokeMethod<Map>("get_paths");
       loggy.debug("paths: $paths");
       dirs = (
@@ -64,6 +64,7 @@ class AppDirectories extends _$AppDirectories with InfraLogger {
     if (kIsWeb) {
       return Directory(".");
     }
+    if (PlatformUtils.isHarmonyOS) return await getHarmonyDatabaseDirectory();
     if (PlatformUtils.isIOS || PlatformUtils.isMacOS) {
       return await getLibraryDirectory();
     } else if (await portableDirectory() case final portableDir?) {
@@ -72,6 +73,21 @@ class AppDirectories extends _$AppDirectories with InfraLogger {
       return await getApplicationSupportDirectory();
     }
     return await getApplicationDocumentsDirectory();
+  }
+
+  static Future<Directory> getHarmonyDatabaseDirectory() => _harmonyDirectory('base');
+
+  static Future<String> getHarmonyTemporaryDirectoryPath() async => (await _harmonyDirectory('temp')).path;
+
+  static Future<Directory> _harmonyDirectory(String key) async {
+    final paths = await const MethodChannel('com.hiddify.app/platform').invokeMapMethod<String, String>('get_paths');
+    final path = paths?[key];
+    if (path == null || path.isEmpty) {
+      throw PlatformException(code: 'HARMONY_DIRECTORY_UNAVAILABLE', message: 'Missing app directory: $key');
+    }
+    final directory = Directory(path);
+    await directory.create(recursive: true);
+    return directory;
   }
 
   static Future<Directory?>? _portableDirectory;

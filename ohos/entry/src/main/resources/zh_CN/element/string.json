@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Hiddify 鸿蒙客户端"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Hiddify 鸿蒙客户端"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Hiddify"
+    }
+  ]
+}

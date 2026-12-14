@@ -1,0 +1,6 @@
+{
+  "name": "libhiddify_vpn_bridge.so",
+  "version": "1.0.0",
+  "description": "Typed native bridge for Hiddify's HarmonyOS VPN extension",
+  "types": "./index.d.ts"
+}

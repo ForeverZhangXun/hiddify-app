@@ -2,12 +2,14 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hiddify/core/db/converters/duration_converter.dart';
 import 'package:hiddify/core/db/db.steps.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 
 part 'db.g.dart';
 
@@ -39,11 +41,19 @@ class Db extends _$Db with InfraLogger {
     return LazyDatabase(
       () => driftDatabase(
         name: _name,
-        native: const DriftNativeOptions(databaseDirectory: AppDirectories.getDatabaseDirectory),
+        native: nativeOptions(harmonyOS: PlatformUtils.isHarmonyOS),
         web: DriftWebOptions(sqlite3Wasm: Uri.parse('sqlite3.wasm'), driftWorker: Uri.parse('drift_worker.js')),
       ),
     );
   }
+
+  @visibleForTesting
+  static DriftNativeOptions nativeOptions({required bool harmonyOS}) => harmonyOS
+      ? const DriftNativeOptions(
+          databaseDirectory: AppDirectories.getHarmonyDatabaseDirectory,
+          tempDirectoryPath: AppDirectories.getHarmonyTemporaryDirectoryPath,
+        )
+      : const DriftNativeOptions(databaseDirectory: AppDirectories.getDatabaseDirectory);
 
   @override
   MigrationStrategy get migration {

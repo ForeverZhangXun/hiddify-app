@@ -32,6 +32,20 @@ enum BuiltinRule {
 
   final bool enabledByDefault;
 
+  // The OHOS Flutter SDK adds more TargetPlatform values than upstream Flutter.
+  // Never use another platform's direct-routing rule on a platform without a rule set.
+  bool supportsPlatform(TargetPlatform platform) =>
+      this != systemDirect ||
+      switch (platform) {
+        TargetPlatform.iOS ||
+        TargetPlatform.macOS ||
+        TargetPlatform.windows ||
+        TargetPlatform.android ||
+        TargetPlatform.fuchsia ||
+        TargetPlatform.linux => true,
+        _ => false,
+      };
+
   /// Saved as the rule's name; the list shows [present] instead.
   String get key => 'builtin:$name';
 
@@ -48,6 +62,7 @@ enum BuiltinRule {
       TargetPlatform.windows => t.pages.settings.routing.builtinRules.systemDirect.microsoft,
       TargetPlatform.android || TargetPlatform.fuchsia => t.pages.settings.routing.builtinRules.systemDirect.android,
       TargetPlatform.linux => t.pages.settings.routing.builtinRules.systemDirect.linux,
+      _ => key,
     },
     blockAds => t.pages.settings.routing.builtinRules.blockAds,
     bypassRegion => t.pages.settings.routing.builtinRules.bypassRegion(region: region.presentName(t)),
@@ -134,6 +149,7 @@ enum BuiltinRule {
           'snapcraft.io',
         ],
       ),
+      _ => throw UnsupportedError('No system-direct rules for ${defaultTargetPlatform.name}'),
     },
     blockAds => Rule(
       outbound: Outbound.block,
@@ -177,7 +193,9 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
     // the built-ins the list needs, in their own order; each one found in the saved list is crossed off
     final missing = {
       for (final builtin in BuiltinRule.values)
-        if (builtin != BuiltinRule.bypassRegion || region != Region.other) builtin,
+        if (builtin.supportsPlatform(defaultTargetPlatform) &&
+            (builtin != BuiltinRule.bypassRegion || region != Region.other))
+          builtin,
     };
     final rules = <Rule>[];
     for (final rule in saved) {

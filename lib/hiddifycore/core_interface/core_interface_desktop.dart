@@ -19,6 +19,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart
 import 'package:hiddify/hiddifycore/generated/v2/hello/hello.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hello/hello_service.pbgrpc.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:meta/meta.dart';
 
 import 'package:path/path.dart' as p;
@@ -50,6 +51,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     if (Platform.environment.containsKey('FLUTTER_TEST')) {
       fullPath = "hiddify-core";
     }
+    if (PlatformUtils.isHarmonyOS) return 'libhiddify_core.so';
     if (Platform.isWindows) {
       fullPath = p.join(fullPath, "hiddify-core.dll");
     } else if (Platform.isMacOS) {
@@ -77,17 +79,26 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     bool debug,
   ) {
     return Isolate.run(() {
-      final errPtr = _open(libraryPath).setup(
-        baseDir.toNativeUtf8().cast(),
-        workingDir.toNativeUtf8().cast(),
-        tempDir.toNativeUtf8().cast(),
-        mode,
-        listen.toNativeUtf8().cast(),
-        secret.toNativeUtf8().cast(),
-        0,
-        debug ? 1 : 0,
-      );
-      return errPtr.cast<Utf8>().toDartString();
+      final library = _open(libraryPath);
+      return using((arena) {
+        final result = library.setup(
+          baseDir.toNativeUtf8(allocator: arena).cast(),
+          workingDir.toNativeUtf8(allocator: arena).cast(),
+          tempDir.toNativeUtf8(allocator: arena).cast(),
+          mode,
+          listen.toNativeUtf8(allocator: arena).cast(),
+          secret.toNativeUtf8(allocator: arena).cast(),
+          0,
+          debug ? 1 : 0,
+        );
+        if (result == nullptr) return 'The native core did not return a setup result.';
+        try {
+          return result.cast<Utf8>().toDartString();
+        } finally {
+          // The OHOS shim guarantees that both success and error strings are owned.
+          if (PlatformUtils.isHarmonyOS) library.freeString(result);
+        }
+      });
     });
   }
 
@@ -153,11 +164,11 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   @override
   Future<String> setup(Directories directories, bool debug, int mode) async {
     final executable = CoreProcess.executablePath();
-    if (executable == null) return _setupLibrary(directories, debug, mode);
+    if (executable == null) return setupLocalLibrary(directories, debug, mode);
     if (!libraryForFrontend) return _setupProcess(executable, directories, debug, mode);
     final error = await _prepareEngine(executable, directories, debug, mode);
     if (error.isNotEmpty) return error;
-    return _setupLibrary(directories, debug, mode);
+    return setupLocalLibrary(directories, debug, mode);
   }
 
   /// Makes ready what [startEngine] needs: the engine trusts the client certificate it finds in
@@ -445,16 +456,16 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     await Future.wait([stopEngine(), if (process != null) process.stop()]);
   }
 
-  Future<String> _setupLibrary(Directories directories, bool debug, int mode) async {
+  @protected
+  Future<String> setupLocalLibrary(Directories directories, bool debug, int mode) async {
     final useMtls = _isMtlsMode(mode);
     // load the library here first: the setup below changes the working directory of the process
     _logger.debug('hiddify-core loaded (${_box.hashCode})');
     final setupMode = useMtls ? SetupMode.GRPC_NORMAL.value : SetupMode.GRPC_NORMAL_INSECURE.value;
 
-    try {
-      if (!_coreStarted) throw StateError('core is not started yet');
-      // Probe with current credentials once we have a channel path below.
-    } catch (_) {
+    // On HarmonyOS closeFront closes the foreground listener on pause while
+    // the VPN keeps running. Native Setup is idempotent and owns its lifetime.
+    if (!_coreStarted || PlatformUtils.isHarmonyOS) {
       final err = await _setupNative(
         _path,
         directories.baseDir.path,

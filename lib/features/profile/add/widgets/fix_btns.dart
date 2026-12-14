@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/profile/add/profile_clipboard.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/screen_qr/notifier/screen_qr_notifier.dart';
@@ -56,8 +58,30 @@ class FixBtns extends ConsumerWidget {
             title: t.common.clipboard,
             icon: Icons.content_paste,
             onTap: () async {
-              final cr = await Clipboard.getData(Clipboard.kTextPlain).then((value) => value?.text ?? '');
-              ref.read(addProfileNotifierProvider.notifier).addClipboard(cr);
+              String? text;
+              try {
+                text = await readProfileClipboard(harmony: PlatformUtils.isHarmonyOS);
+              } on PlatformException {
+                if (context.mounted) {
+                  ref
+                      .read(inAppNotificationControllerProvider)
+                      .showErrorToast(t.pages.profiles.msg.clipboardUnavailable);
+                }
+                return;
+              } on MissingPluginException {
+                if (context.mounted) {
+                  ref
+                      .read(inAppNotificationControllerProvider)
+                      .showErrorToast(t.pages.profiles.msg.clipboardUnavailable);
+                }
+                return;
+              }
+              if (!context.mounted || text == null) return;
+              if (text.isEmpty) {
+                ref.read(inAppNotificationControllerProvider).showErrorToast(t.pages.profiles.msg.clipboardEmpty);
+                return;
+              }
+              await ref.read(addProfileNotifierProvider.notifier).addClipboard(text);
             },
           ),
           const Gap(AddProfileModalConst.fixBtnsGap),

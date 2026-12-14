@@ -14,6 +14,16 @@ import 'package:material_ui/material_ui.dart';
 /// installing the latest version is offered first. Completes once the user chose to wipe.
 Future<void> askWipeDb(AppLocale locale, Translations t, Object error) {
   final wipeChosen = Completer<void>();
+  _showPrompt(locale, t, error, onWipe: wipeChosen.complete);
+  return wipeChosen.future;
+}
+
+/// A missing platform capability cannot be repaired by deleting saved profiles.
+void showDbStartupFailure(AppLocale locale, Translations t, Object error) {
+  _showPrompt(locale, t, error);
+}
+
+void _showPrompt(AppLocale locale, Translations t, Object error, {VoidCallback? onWipe}) {
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -22,10 +32,9 @@ Future<void> askWipeDb(AppLocale locale, Translations t, Object error) {
       localizationsDelegates: appLocalizationsDelegates,
       theme: ThemeData(useMaterial3: true),
       darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
-      home: _Prompt(t: t, error: error, onWipe: wipeChosen.complete),
+      home: _Prompt(t: t, error: error, onWipe: onWipe),
     ),
   );
-  return wipeChosen.future;
 }
 
 class _Prompt extends StatelessWidget {
@@ -33,7 +42,7 @@ class _Prompt extends StatelessWidget {
 
   final Translations t;
   final Object error;
-  final VoidCallback onWipe;
+  final VoidCallback? onWipe;
 
   bool get _newer => error is DbNewerThanAppException;
 
@@ -41,20 +50,22 @@ class _Prompt extends StatelessWidget {
   Widget build(BuildContext context) {
     final newer = t.dialogs.dbNewerThanApp;
     final broken = t.dialogs.dbBroken;
+    final startup = t.dialogs.dbStartupFailure;
+    final canWipe = onWipe != null;
     final theme = Theme.of(context);
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
           child: AlertDialog(
             icon: const Icon(Icons.warning_amber_rounded),
-            title: Text(_newer ? newer.title : broken.title),
+            title: Text(!canWipe ? startup.title : (_newer ? newer.title : broken.title)),
             content: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(_newer ? newer.msg : broken.msg),
+                  Text(!canWipe ? startup.msg : (_newer ? newer.msg : broken.msg)),
                   if (!_newer) ...[
                     const SizedBox(height: 16),
                     Container(
@@ -82,11 +93,12 @@ class _Prompt extends StatelessWidget {
                   onPressed: () => Clipboard.setData(ClipboardData(text: '$error')),
                   child: Text(broken.copyError),
                 ),
-              if (_newer)
-                TextButton(onPressed: () => _confirmWipe(context), child: Text(newer.deleteData))
-              else
-                FilledButton(onPressed: () => _confirmWipe(context), child: Text(broken.wipeData)),
-              if (_newer)
+              if (canWipe)
+                if (_newer)
+                  TextButton(onPressed: () => _confirmWipe(context), child: Text(newer.deleteData))
+                else
+                  FilledButton(onPressed: () => _confirmWipe(context), child: Text(broken.wipeData)),
+              if (canWipe && _newer)
                 FilledButton(
                   onPressed: () => UriUtils.tryLaunch(Uri.parse(Constants.githubLatestReleaseUrl)),
                   child: Text(newer.downloadLatest),
@@ -111,6 +123,6 @@ class _Prompt extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed ?? false) onWipe();
+    if (confirmed ?? false) onWipe?.call();
   }
 }

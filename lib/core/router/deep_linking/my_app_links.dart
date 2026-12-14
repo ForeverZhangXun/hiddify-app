@@ -7,6 +7,8 @@ part 'my_app_links.g.dart';
 
 @riverpod
 Stream<String> myAppLinks(Ref ref) async* {
+  // Native OHOS deep-link delivery is not wired yet; do not call an unregistered plugin.
+  if (PlatformUtils.isHarmonyOS) return;
   if (PlatformUtils.isWindows) {
     for (final protocol in LinkParser.protocols) {
       registerProtocolHandler(protocol);

@@ -168,7 +168,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
       child: WindowWrapper(
         ShortcutWrapper(
           ConnectionWrapper(
-            DynamicColorBuilder(
+            _AppDynamicColor(
               builder: (ColorScheme? lightColorScheme, ColorScheme? darkColorScheme) {
                 return MaterialApp.router(
                   routerConfig: router,
@@ -321,5 +321,19 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
       final listener = AppLifecycleListener(onStateChange: handle);
       return listener.dispose;
     }, const []);
+  }
+}
+
+
+// The dynamic-color plugin has no OHOS implementation; use Hiddify's static themes there.
+class _AppDynamicColor extends StatelessWidget {
+  const _AppDynamicColor({required this.builder});
+
+  final Widget Function(ColorScheme?, ColorScheme?) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    if (PlatformUtils.isHarmonyOS) return builder(null, null);
+    return DynamicColorBuilder(builder: builder);
   }
 }

@@ -9,7 +9,12 @@ abstract class PlatformUtils {
 
   static bool get isInAppStore => !kIsWeb && (Platform.isIOS);
 
-  static bool get isMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  static bool get isMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS || isHarmonyOS);
+
+  static bool get isHarmonyOS => !kIsWeb && isHarmonyOSName(Platform.operatingSystem);
+
+  @visibleForTesting
+  static bool isHarmonyOSName(String operatingSystem) => operatingSystem == 'ohos';
 
   static bool get isWeb => kIsWeb;
 

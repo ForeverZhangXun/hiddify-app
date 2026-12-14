@@ -438,6 +438,8 @@
         "save": {
           "success": "Profile saved"
         },
+        "clipboardEmpty": "The clipboard is empty. Copy a subscription link or a profile first.",
+        "clipboardUnavailable": "Could not read the clipboard. Use Manual to paste the link into the URL field.",
         "invalidUrl": "Invalid URL",
         "add": {
           "failure": "Failed to add profile"
@@ -1931,6 +1933,10 @@
       "deleteData": "Wipe data",
       "deleteConfirm": "The saved data is wiped. Your subscriptions and local profiles are added back where possible; anything else saved by the newer version is lost.",
       "downloadLatest": "Download latest version"
+    },
+    "dbStartupFailure": {
+      "title": "Storage setup failed",
+      "msg": "This build could not access a system storage service. Your data has not been changed. Update or restart the app before trying again."
     },
     "dbBroken": {
       "title": "Saved data can't be opened",

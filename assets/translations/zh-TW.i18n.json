@@ -335,6 +335,8 @@
         "save": {
           "success": "設定檔已儲存"
         },
+        "clipboardEmpty": "剪貼簿沒有可匯入的文字，請先複製訂閱連結或設定。",
+        "clipboardUnavailable": "無法讀取剪貼簿。可選擇「手動」，將訂閱連結貼到 URL 欄位。",
         "invalidUrl": "無效的 URL",
         "add": {
           "failure": "新增設定檔失敗"
@@ -1305,6 +1307,10 @@
       "deleteData": "清除資料",
       "deleteConfirm": "儲存的資料將被清除。您的訂閱和本機設定檔會盡可能重新加入；較新版本儲存的其他內容將會遺失。",
       "downloadLatest": "下載最新版本"
+    },
+    "dbStartupFailure": {
+      "title": "儲存功能未能啟動",
+      "msg": "目前版本無法使用系統儲存服務。已儲存的資料尚未變更，請更新或重新開啟應用程式後再試。"
     },
     "dbBroken": {
       "title": "無法開啟儲存的資料",

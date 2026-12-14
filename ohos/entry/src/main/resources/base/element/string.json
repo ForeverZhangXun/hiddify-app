@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Hiddify"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Hiddify"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Hiddify"
+    }
+  ]
+}

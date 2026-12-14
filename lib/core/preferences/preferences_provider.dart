@@ -20,7 +20,10 @@ Future<SharedPreferences> sharedPreferences(Ref ref) async {
 
   logger.debug("initializing preferences");
   try {
-    if (PlatformUtils.isWindows && Environment.isPortable) {
+    if (PlatformUtils.isHarmonyOS) {
+      final dirs = await ref.watch(appDirectoriesProvider.future);
+      SharedPreferencesStorePlatform.instance = FilePreferencesStore.open(dirs.baseDir);
+    } else if (PlatformUtils.isWindows && Environment.isPortable) {
       SharedPreferences.setPrefix(_portablePrefix);
       if (await AppDirectories.portableDirectory() case final portableDir?) {
         SharedPreferencesStorePlatform.instance = FilePreferencesStore.open(

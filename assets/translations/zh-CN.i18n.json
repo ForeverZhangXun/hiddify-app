@@ -335,6 +335,8 @@
         "save": {
           "success": "配置文件已保存"
         },
+        "clipboardEmpty": "剪贴板没有可导入的文本，请先复制订阅链接或配置。",
+        "clipboardUnavailable": "无法读取剪贴板。可选择「手动」，把订阅链接粘贴到 URL 栏。",
         "invalidUrl": "无效的 URL",
         "add": {
           "failure": "添加配置文件失败"
@@ -1306,6 +1308,10 @@
       "deleteData": "清除数据",
       "deleteConfirm": "已保存的数据将被清除。您的订阅和本地配置文件会尽可能重新添加；更新版本保存的其他内容将会丢失。",
       "downloadLatest": "下载最新版本"
+    },
+    "dbStartupFailure": {
+      "title": "存储功能未能启动",
+      "msg": "当前版本无法使用系统存储服务。已保存的数据没有被修改，请更新或重启应用后再试。"
     },
     "dbBroken": {
       "title": "无法打开已保存的数据",
