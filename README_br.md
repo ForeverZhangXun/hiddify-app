@@ -17,15 +17,19 @@
 
 ## O que é o app Hiddify?
 
-O app Hiddify é um cliente de proxy e VPN gratuito, de código aberto e sem anúncios para **Android, iOS, Windows, macOS e Linux**. Ele é baseado no [sing-box](https://github.com/SagerNet/sing-box) e funciona com quase todos os protocolos e formatos de assinatura, então você pode usá-lo com qualquer painel de proxy, incluindo o [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager).
+O app Hiddify é um cliente de proxy e VPN gratuito, de código aberto e sem anúncios para **Android, HarmonyOS NEXT, iOS, Windows, macOS e Linux**. Ele é baseado no [sing-box](https://github.com/SagerNet/sing-box) e funciona com quase todos os protocolos e formatos de assinatura, então você pode usá-lo com qualquer painel de proxy, incluindo o [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager).
 
 <div align=center>
 <img width=90% alt="Hiddify app" src="docs/demo-en.webp">
 </div>
 
+## HarmonyOS NEXT
+
+A branch `harmony` oferece apenas o modo VPN em celulares ARM64 com HarmonyOS 6.1.1 (API 24) ou superior. Siga o [guia para compilar, assinar e instalar o HAP](docs/harmonyos-port.md). Toque em **+** para importar uma assinatura e autorize a VPN ao se conectar.
+
 ## 🚀 Principais recursos
 
-- ✈️ **Um app em todos os dispositivos:** Android (celulares e Android TV), iOS, Windows, macOS e Linux.
+- ✈️ **Um app em todos os dispositivos:** Android (celulares e Android TV), HarmonyOS NEXT, iOS, Windows, macOS e Linux.
 - 🎁 **Perfis gratuitos:** conecte-se sem ter um servidor próprio usando os perfis gratuitos de WARP e Psiphon que já vêm no app.
 - 🟡 **Muitos protocolos:** VLESS, VMess, Trojan, Reality, Shadowsocks, Hysteria2, TUIC, WireGuard, SSH, AnyTLS e outros, com os recursos mais recentes do [Xray-core](https://github.com/XTLS/Xray-core) e do sing-box, como a [criptografia VLESS](https://github.com/hiddify/hiddify-sing-box/blob/v5/docs/hiddify/features/protocols/vless-encryption.en.md).
 - 🔗 **Todos os formatos de assinatura:** sing-box, V2Ray (Base64 ou links simples), Clash e Clash Meta, com atualização automática das assinaturas.
@@ -43,7 +47,7 @@ O app Hiddify é um cliente de proxy e VPN gratuito, de código aberto e sem an�
 
 ## 📥 Download direto
 
-Arquivos da [versão mais recente](https://github.com/hiddify/hiddify-app/releases/latest):
+Para o HarmonyOS NEXT, compile o código deste repositório. Os demais arquivos vêm da [versão mais recente do projeto original](https://github.com/hiddify/hiddify-app/releases/latest).
 
 <div align=left>
 <table>
@@ -54,6 +58,10 @@ Arquivos da [versão mais recente](https://github.com/hiddify/hiddify-app/releas
         </tr>
     </thead>
     <tbody align=left>
+        <tr>
+            <td>HarmonyOS NEXT (ARM64)</td>
+            <td><a href="docs/harmonyos-port.md">Compilar e assinar o HAP</a></td>
+        </tr>
         <tr>
             <td>Android</td>
             <td>

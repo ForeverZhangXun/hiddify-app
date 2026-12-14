@@ -7,6 +7,7 @@ Please note, we have a [Code of Conduct](https://github.com/hiddify/hiddify-app/
 - [Feedback, Issues and Questions](#feedback-issues-and-questions)
 - [Adding new Features](#adding-new-features)
 - [Development](#development)
+  - [HarmonyOS NEXT](#harmonyos-next)
   - [Working with the Go Code](#working-with-the-go-code)
   - [Working with the Flutter Code](#working-with-the-flutter-code)
     - [Setting up the Environment](#setting-up-the-environment)
@@ -27,6 +28,14 @@ When contributing a complex change to the Hiddify repository, please discuss the
 
 
 ## Development
+
+### HarmonyOS NEXT
+
+For the `harmony` branch, follow the [HarmonyOS build and device testing guide](docs/harmonyos-port.md).
+It covers the Flutter OHOS SDK, native core, VPN bridge and HAP signing.
+The Make targets below cover the other platforms. Keep device signing
+settings in the ignored `ohos/build-profile.json5` and put shared SDK or
+module changes in [the unsigned template](ohos/build-profile.template.json5).
 
 ### Adding Feature / Fix bug in Core:
 Please follow our [Go Core Development repository](https://github.com/hiddify/hiddify-next-core/main/CONTRIBUTING.m).

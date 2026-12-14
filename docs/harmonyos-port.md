@@ -1,9 +1,23 @@
-# HarmonyOS NEXT port
+# Hiddify for HarmonyOS NEXT
 
-Target: native HarmonyOS phone (`ohos-arm64`). An Android APK or a desktop
-Linux library is not a substitute for an OHOS HAP or native core.
+The `harmony` branch builds a native HAP for **ARM64 phones**. The
+[build profile](../ohos/build-profile.template.json5) sets the minimum to
+**HarmonyOS 6.1.1 (API 24)** and targets API 26. The app uses the system VPN
+service and currently offers VPN mode only.
 
-## Build with Flutter 3.50.0
+A signed debug build was tested on a phone with a subscription. The phone
+connected to a server, loaded web pages and kept the VPN running when the
+app returned to the foreground. Wi-Fi and cellular handoffs, IPv6 and DNS
+routing still need separate device tests. Deep links, file import, QR scanning
+and sharing need further plugin integration and testing.
+
+[中文快速开始](../README_cn.md#鸿蒙版快速开始) · [First connection](#first-connection)
+
+## 1. Prepare Flutter and DevEco
+
+Run the commands from the repository root on macOS in the same shell.
+Replace the Flutter path with your local SDK directory. You also need
+Python 3, Git, Bash and an unmodified Go 1.27.5 installation.
 
 Use a dedicated [Flutter OHOS SDK](https://gitcode.com/oh-flutter/flutter_flutter)
 at tag `3.50.0+ohos-1.4.3` and DevEco Studio with the API 26 SDK. Keep the stock
@@ -22,7 +36,6 @@ python3 scripts/prepare-harmony-deps.py --native-sdk "$DEVECO_SDK_HOME/default/o
 flutter pub get
 dart run slang
 dart run build_runner build
-flutter build hap --debug --no-pub --no-codesign --target-platform ohos-arm64
 ```
 
 The preparation script creates `ohos/build-profile.json5` from the unsigned
@@ -40,20 +53,66 @@ NDK rather than bundling a Linux binary. Run
 platform, then re-resolve dependencies with that platform's Flutter SDK. Keep
 build-specific lockfile changes, signing files and build products out of commits.
 
-## Verification and remaining gates
+## 2. Build the native core and VPN bridge
 
-- The actual Hiddify application compiled with Flutter
-  `3.50.0+ohos-1.4.3` and DevEco API 26. The unsigned debug package is
-  `build/ohos/hap/entry-default-unsigned.hap`.
-  Archive validation confirmed the arm64 Flutter engine and SQLite library;
-  the native-assets manifest maps SQLite to the bundled library.
+Check out the pinned Core revision with all its recursive submodules. The
+stock Go 1.27.5 build links but HarmonyOS rejects it at `dlopen` because
+its Go runtime uses initial-exec thread-local storage. Use an isolated
+toolchain with the dynamic TLS changes from [Go CL 696635](https://go-review.googlesource.com/c/go/+/696635).
+It leaves the host SDK untouched. The native build checks both the
+minimal probe and the full library for TLSDESC relocations and rejects
+initial-exec TLS.
+
+```bash
+git submodule update --init --recursive -- hiddify-core
+export OHOS_NATIVE="$DEVECO_SDK_HOME/default/openharmony/native"
+export OHOS_WORK="$(mktemp -d)"
+bash scripts/prepare-harmony-go.sh /path/to/stock-go1.27.5 "$OHOS_WORK/toolchain"
+GO="$OHOS_WORK/toolchain/go/bin/go" \
+  bash scripts/probe-harmony-core.sh "$OHOS_NATIVE" "$OHOS_WORK/core" "$PWD/hiddify-core" --foreground
+bash scripts/build-harmony-vpn-bridge.sh "$OHOS_NATIVE" "$OHOS_WORK/core"
+mkdir -p ohos/entry/libs/arm64-v8a
+cp "$OHOS_WORK/core/libhiddify_core.so" "$OHOS_WORK/core/libhiddify_vpn_bridge.so" \
+  ohos/entry/libs/arm64-v8a/
+```
+
+Replace `/path/to/stock-go1.27.5` with the Go installation root containing
+`bin/go`. The [submodule URL](../.gitmodules) uses GitHub SSH. Use
+`--foreground` to build both entry points. The probe-only library cannot
+run the VPN. Both shared libraries are local build products.
+
+## 3. Sign and install the HAP
+
+Open `ohos/` in DevEco Studio and configure debug signing for your phone
+under **File → Project Structure → Signing Configs**. Connect the phone
+with USB debugging enabled and approve the computer on the device.
+With one authorized phone connected, run the following commands.
+
+```bash
+flutter build hap --debug --no-pub --target-platform ohos-arm64
+hdc list targets
+hdc install -r build/ohos/hap/entry-default-signed.hap
+hdc shell aa start -a EntryAbility -b com.forever.myhiddify
+```
+
+For an update, use the same bundle ID and signing identity as the installed
+app. If you only need a compile check, add `--no-codesign` to the build
+command. This produces `entry-default-unsigned.hap` for inspection.
+
+## First connection
+
+1. Tap **+**. Enter the subscription URL manually, or use the clipboard
+   option and tap the system **Paste** button.
+2. Select a profile and server, tap **Connect** and grant VPN access when prompted.
+3. Open a page in a browser and return to Hiddify. Confirm the connection
+   remains active. Tap **Disconnect** and check that the VPN indicator clears.
+
+## How the HarmonyOS port works
+
 - App paths and installed version information use a first-party Stage
   method channel. Shared preferences use the existing file-backed store
   inside the app sandbox. Unavailable dynamic color, deep links and
   in-app updates are not invoked on OHOS.
-- The platform-name Flutter unit test passed in an isolated test project.
-- For an installable build, configure debug signing in DevEco Studio. No
-  account token or signing material belongs in this repository.
 - The pinned [hiddify-core revision](https://github.com/hiddify/hiddify-core/tree/e2975bc3daf6a7571623637deebd9beb54fcfaba)
   cross-builds for OHOS arm64 with a dedicated Go 1.27.5 toolchain and DevEco Clang.
   The foreground process still handles subscription parsing. The system VPN
@@ -65,8 +124,7 @@ build-specific lockfile changes, signing files and build products out of commits
   listener. On resume, call the native core's idempotent Setup before the
   foreground mTLS handshake. The VPN extension keeps its own channel.
 - Connect invokes [VpnExtensionAbility](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/net-vpnextension/)
-  with the system's usual consent flow. It requires system API 22 or later for
-  first-start parameters. The extension applies IPv4 and IPv6 routes and DNS
+  with the system's usual consent flow. The extension applies IPv4 and IPv6 routes and DNS
   from the native core. It tests the public NetworkKit physical-network bind
   without sending any packets, then binds each outbound socket to a non-VPN
   network. The same NetworkKit selection supplies sing-box with the physical
@@ -88,40 +146,8 @@ build-specific lockfile changes, signing files and build products out of commits
   OS kill switch or always-on VPN. A profile restart tears down the system
   extension and establishes a fresh tunnel instead of replacing the TUN in
   place.
-- Verify cold start and persistence on a phone; then test user consent,
-  connect/disconnect, foreground/background, network changes and cleanup.
-  Deep links, file picking, scanning and sharing also require separate
-  plugin integration and device testing.
 
-
-### Rebuild the native core and VPN bridge
-
-Check out the pinned Core revision with all its recursive submodules. The
-stock Go 1.27.5 build links but HarmonyOS rejects it at `dlopen` because
-its Go runtime uses initial-exec thread-local storage. Use an isolated
-toolchain with the dynamic TLS changes from [Go CL 696635](https://go-review.googlesource.com/c/go/+/696635).
-It leaves the host SDK untouched. The native build checks both the
-minimal probe and the full library for TLSDESC relocations and rejects
-initial-exec TLS.
-
-```bash
-bash scripts/prepare-harmony-go.sh /path/to/stock-go1.27.5 /path/to/new-ohos-go
-GO=/path/to/new-ohos-go/go/bin/go \
-  bash scripts/probe-harmony-core.sh "$DEVECO_SDK_HOME/default/openharmony/native" \
-  /path/to/new-core-output /path/to/pinned-hiddify-core --foreground
-bash scripts/build-harmony-vpn-bridge.sh "$DEVECO_SDK_HOME/default/openharmony/native" \
-  /path/to/new-core-output
-mkdir -p ohos/entry/libs/arm64-v8a
-cp /path/to/new-core-output/libhiddify_core.so \
-  /path/to/new-core-output/libhiddify_vpn_bridge.so ohos/entry/libs/arm64-v8a/
-```
-
-Run the Flutter HAP build again. The library is an ignored build artifact.
-The script also supports a toolchain-only probe with no Core checkout and an
-ABI-only cross-compile of the upstream desktop entry if a checkout is supplied
-without `--foreground`; neither such probe should be packaged as a VPN.
-
-### Device VPN smoke test
+## Device VPN smoke test
 
 Use the same debug signature to install over the previous build. Confirm
 cold start never prompts. With the app in front, try Connect and decline the

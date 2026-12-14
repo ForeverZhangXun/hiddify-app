@@ -17,15 +17,19 @@
 
 ## Hiddify アプリとは？
 
-Hiddify アプリは、**Android、iOS、Windows、macOS、Linux** に対応した、無料でオープンソース、広告なしのプロキシ / VPN クライアントです。[sing-box](https://github.com/SagerNet/sing-box) をベースにしており、ほぼすべてのプロトコルとサブスクリプション形式に対応しているため、[Hiddify Manager](https://github.com/hiddify/Hiddify-Manager) をはじめ、どのプロキシパネルとも組み合わせて使えます。
+Hiddify アプリは、**Android、HarmonyOS NEXT、iOS、Windows、macOS、Linux** に対応した、無料でオープンソース、広告なしのプロキシ / VPN クライアントです。[sing-box](https://github.com/SagerNet/sing-box) をベースにしており、ほぼすべてのプロトコルとサブスクリプション形式に対応しているため、[Hiddify Manager](https://github.com/hiddify/Hiddify-Manager) をはじめ、どのプロキシパネルとも組み合わせて使えます。
 
 <div align=center>
 <img width=90% alt="Hiddify app" src="docs/demo-en.webp">
 </div>
 
+## HarmonyOS NEXT
+
+`harmony` ブランチは HarmonyOS 6.1.1（API 24）以降の ARM64 スマートフォンで VPN モードのみに対応しています。[HAP のビルド・署名・インストール手順](docs/harmonyos-port.md)に従ってください。インストール後は「＋」からサブスクリプションを追加し、接続時に VPN の使用を許可します。
+
 ## 🚀 主な機能
 
-- ✈️ **ひとつのアプリですべてのデバイスに対応**：Android（スマートフォンと Android TV）、iOS、Windows、macOS、Linux。
+- ✈️ **ひとつのアプリですべてのデバイスに対応**：Android（スマートフォンと Android TV）、HarmonyOS NEXT、iOS、Windows、macOS、Linux。
 - 🎁 **無料プロファイル**：内蔵の無料 WARP・Psiphon プロファイルを使えば、自分のサーバーがなくても接続できます。
 - 🟡 **豊富なプロトコル**：VLESS、VMess、Trojan、Reality、Shadowsocks、Hysteria2、TUIC、WireGuard、SSH、AnyTLS など。[VLESS 暗号化](https://github.com/hiddify/hiddify-sing-box/blob/v5/docs/hiddify/features/protocols/vless-encryption.en.md)をはじめ、最新の [Xray-core](https://github.com/XTLS/Xray-core) と sing-box の機能にも対応しています。
 - 🔗 **あらゆるサブスクリプション形式**：sing-box、V2Ray（Base64 または通常のリンク）、Clash、Clash Meta に対応し、サブスクリプションは自動で更新されます。
@@ -43,7 +47,7 @@ Hiddify アプリは、**Android、iOS、Windows、macOS、Linux** に対応し�
 
 ## 📥 直接ダウンロード
 
-[最新リリース](https://github.com/hiddify/hiddify-app/releases/latest)のファイル：
+HarmonyOS NEXT 版はこのリポジトリのソースからビルドします。その他のインストーラーは[上流プロジェクトの最新リリース](https://github.com/hiddify/hiddify-app/releases/latest)から入手できます。
 
 <div align=left>
 <table>
@@ -54,6 +58,10 @@ Hiddify アプリは、**Android、iOS、Windows、macOS、Linux** に対応し�
         </tr>
     </thead>
     <tbody align=left>
+        <tr>
+            <td>HarmonyOS NEXT (ARM64)</td>
+            <td><a href="docs/harmonyos-port.md">HAP のビルドと署名</a></td>
+        </tr>
         <tr>
             <td>Android</td>
             <td>

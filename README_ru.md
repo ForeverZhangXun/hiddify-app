@@ -17,15 +17,19 @@
 
 ## Что такое приложение Hiddify?
 
-Приложение Hiddify — бесплатный прокси- и VPN-клиент для **Android, iOS, Windows, macOS и Linux** с открытым исходным кодом и без рекламы. Оно основано на [sing-box](https://github.com/SagerNet/sing-box) и поддерживает почти все протоколы и форматы подписок, поэтому работает с любой панелью управления прокси, включая [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager).
+Приложение Hiddify — бесплатный прокси- и VPN-клиент для **Android, HarmonyOS NEXT, iOS, Windows, macOS и Linux** с открытым исходным кодом и без рекламы. Оно основано на [sing-box](https://github.com/SagerNet/sing-box) и поддерживает почти все протоколы и форматы подписок, поэтому работает с любой панелью управления прокси, включая [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager).
 
 <div align=center>
 <img width=90% alt="Hiddify app" src="docs/demo-en.webp">
 </div>
 
+## HarmonyOS NEXT
+
+Ветка `harmony` поддерживает только режим VPN на смартфонах ARM64 с HarmonyOS 6.1.1 (API 24) и новее. Следуйте [инструкции по сборке, подписи и установке HAP](docs/harmonyos-port.md). Нажмите **+**, добавьте подписку и разрешите подключение к VPN по запросу системы.
+
 ## 🚀 Основные возможности
 
-- ✈️ **Одно приложение для всех устройств:** Android (телефоны и Android TV), iOS, Windows, macOS и Linux.
+- ✈️ **Одно приложение для всех устройств:** Android (телефоны и Android TV), HarmonyOS NEXT, iOS, Windows, macOS и Linux.
 - 🎁 **Бесплатные профили:** подключайтесь без собственного сервера через встроенные бесплатные профили WARP и Psiphon.
 - 🟡 **Множество протоколов:** VLESS, VMess, Trojan, Reality, Shadowsocks, Hysteria2, TUIC, WireGuard, SSH, AnyTLS и другие, а также новейшие возможности [Xray-core](https://github.com/XTLS/Xray-core) и sing-box, например [шифрование VLESS](https://github.com/hiddify/hiddify-sing-box/blob/v5/docs/hiddify/features/protocols/vless-encryption.en.md).
 - 🔗 **Все форматы подписок:** sing-box, V2Ray (Base64 или обычные ссылки), Clash и Clash Meta, с автоматическим обновлением подписок.
@@ -43,7 +47,7 @@
 
 ## 📥 Прямая загрузка
 
-Файлы из [последнего релиза](https://github.com/hiddify/hiddify-app/releases/latest):
+Версия для HarmonyOS NEXT собирается из исходного кода этого репозитория. Остальные файлы доступны в [последнем релизе основного проекта](https://github.com/hiddify/hiddify-app/releases/latest).
 
 <div align=left>
 <table>
@@ -54,6 +58,10 @@
         </tr>
     </thead>
     <tbody align=left>
+        <tr>
+            <td>HarmonyOS NEXT (ARM64)</td>
+            <td><a href="docs/harmonyos-port.md">Сборка и подпись HAP</a></td>
+        </tr>
         <tr>
             <td>Android</td>
             <td>

@@ -17,15 +17,24 @@
 
 ## 什么是 Hiddify 应用？
 
-Hiddify 应用是一款免费、开源、无广告的代理和 VPN 客户端，支持 **Android、iOS、Windows、macOS 和 Linux**。它基于 [sing-box](https://github.com/SagerNet/sing-box) 构建，几乎支持所有协议和订阅格式，因此可以搭配任何代理面板使用，包括 [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager)。
+Hiddify 应用是一款免费、开源、无广告的代理和 VPN 客户端，支持 **Android、鸿蒙（HarmonyOS NEXT）、iOS、Windows、macOS 和 Linux**。它基于 [sing-box](https://github.com/SagerNet/sing-box) 构建，几乎支持所有协议和订阅格式，因此可以搭配任何代理面板使用，包括 [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager)。
 
 <div align=center>
 <img width=90% alt="Hiddify app" src="docs/demo-en.webp">
 </div>
 
+## 鸿蒙版快速开始
+
+本仓库的 `harmony` 分支新增了鸿蒙原生支持，适用于 **HarmonyOS 6.1.1（API 24）及以上的 ARM64 手机**。目前仅支持系统 VPN 模式。已在真机验证订阅导入、连接节点、浏览网页和切回应用后保持连接。
+
+1. **安装**　按[鸿蒙构建与安装指南](docs/harmonyos-port.md)为手机构建并签名 HAP。
+2. **导入订阅**　点击首页右上角的「＋」，选择「手动」填写订阅地址，或选择「剪贴板」后点击系统「粘贴」按钮。
+3. **连接**　选中订阅和节点，点击「连接」，按系统提示允许建立 VPN。
+4. **验证**　切到浏览器打开网页，再返回 Hiddify 检查连接状态。状态栏的 VPN 图标只能说明系统隧道已建立。
+
 ## 🚀 主要特性
 
-- ✈️ **一个应用，覆盖所有设备**：Android（手机和 Android TV）、iOS、Windows、macOS 和 Linux。
+- ✈️ **一个应用，覆盖所有设备**：Android（手机和 Android TV）、鸿蒙（HarmonyOS NEXT）、iOS、Windows、macOS 和 Linux。
 - 🎁 **免费配置文件**：无需自己的服务器，使用内置的免费 WARP 和 Psiphon 配置文件即可连接。
 - 🟡 **多种协议**：VLESS、VMess、Trojan、Reality、Shadowsocks、Hysteria2、TUIC、WireGuard、SSH、AnyTLS 等，并支持 [Xray-core](https://github.com/XTLS/Xray-core) 和 sing-box 的最新功能，例如 [VLESS 加密](https://github.com/hiddify/hiddify-sing-box/blob/v5/docs/hiddify/features/protocols/vless-encryption.en.md)。
 - 🔗 **支持所有订阅格式**：sing-box、V2Ray（Base64 或明文链接）、Clash 和 Clash Meta，并可自动更新订阅。
@@ -43,7 +52,7 @@ Hiddify 应用是一款免费、开源、无广告的代理和 VPN 客户端，�
 
 ## 📥 直接下载
 
-[最新版本](https://github.com/hiddify/hiddify-app/releases/latest)的安装文件：
+鸿蒙版需从本仓库源码构建。其他平台的安装包来自 [Hiddify 上游最新版本](https://github.com/hiddify/hiddify-app/releases/latest)。
 
 <div align=left>
 <table>
@@ -54,6 +63,10 @@ Hiddify 应用是一款免费、开源、无广告的代理和 VPN 客户端，�
         </tr>
     </thead>
     <tbody align=left>
+        <tr>
+            <td>HarmonyOS NEXT (ARM64)</td>
+            <td><a href="docs/harmonyos-port.md">构建并签名 HAP</a></td>
+        </tr>
         <tr>
             <td>Android</td>
             <td>
@@ -109,7 +122,7 @@ bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/downloa
 
 ## ⚙️ 安装和教程
 
-我们的网站上有适用于各类设备的图文分步教程：
+鸿蒙用户请查看 [HAP 签名与安装步骤](docs/harmonyos-port.md#3-sign-and-install-the-hap)。其他平台的安装教程和通用操作指南可参考上游网站。
 
 - [如何安装 Hiddify 应用](https://hiddify.com/app/How-to-install-Hiddify-app/)（Android、iPhone、Windows、macOS、Linux）
 - [如何使用 Hiddify 应用](https://hiddify.com/app/How-to-use-Hiddify-app/)（添加配置文件、连接、选择服务器、设置）

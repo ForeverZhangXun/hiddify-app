@@ -19,15 +19,19 @@
 
 ## اپ هیدیفای چیست؟
 
-اپ هیدیفای یک برنامه رایگان، متن‌باز و بدون تبلیغ برای اتصال به پروکسی و VPN است که روی **اندروید، iOS، ویندوز، مک و لینوکس** کار می‌کند. این برنامه بر پایه [sing-box](https://github.com/SagerNet/sing-box) ساخته شده و تقریبا همه پروتکل‌ها و فرمت‌های لینک اشتراک را پشتیبانی می‌کند؛ پس با هر پنلی، از جمله [هیدیفای‌منیجر](https://github.com/hiddify/Hiddify-Manager)، کار می‌کند.
+اپ هیدیفای یک برنامه رایگان، متن‌باز و بدون تبلیغ برای اتصال به پروکسی و VPN است که روی **اندروید، HarmonyOS NEXT، iOS، ویندوز، مک و لینوکس** کار می‌کند. این برنامه بر پایه [sing-box](https://github.com/SagerNet/sing-box) ساخته شده و تقریبا همه پروتکل‌ها و فرمت‌های لینک اشتراک را پشتیبانی می‌کند؛ پس با هر پنلی، از جمله [هیدیفای‌منیجر](https://github.com/hiddify/Hiddify-Manager)، کار می‌کند.
 
 <div align=center>
 <img width=90% alt="Hiddify app" src="docs/demo-fa.webp">
 </div>
 
+## HarmonyOS NEXT
+
+شاخهٔ `harmony` این مخزن روی گوشی‌های ARM64 با HarmonyOS 6.1.1 (API 24) و بالاتر فقط از حالت VPN پشتیبانی می‌کند. [راهنمای ساخت، امضا و نصب HAP](docs/harmonyos-port.md) را دنبال کنید. پس از نصب، با دکمهٔ **+** اشتراک را اضافه کنید و هنگام اتصال، مجوز VPN را بدهید.
+
 ## 🚀 امکانات اصلی
 
-- ✈️ **یک برنامه برای همه دستگاه‌ها:** اندروید (گوشی و تلویزیون اندرویدی)، iOS، ویندوز، مک و لینوکس.
+- ✈️ **یک برنامه برای همه دستگاه‌ها:** اندروید (گوشی و تلویزیون اندرویدی)، HarmonyOS NEXT، iOS، ویندوز، مک و لینوکس.
 - 🎁 **پروفایل‌های رایگان:** بدون داشتن سرور، با پروفایل‌های رایگان WARP و Psiphon داخل برنامه وصل شوید.
 - 🟡 **پروتکل‌های زیاد:** VLESS، VMess، Trojan، ریالتی (Reality)، Shadowsocks، Hysteria2، TUIC، WireGuard، SSH، AnyTLS و بیشتر، همراه با جدیدترین امکانات [Xray-core](https://github.com/XTLS/Xray-core) و sing-box مثل [VLESS encryption](https://github.com/hiddify/hiddify-sing-box/blob/v5/docs/hiddify/features/protocols/vless-encryption.en.md).
 - 🔗 **همه فرمت‌های لینک اشتراک:** sing-box، V2Ray (Base64 یا لینک ساده)، Clash و Clash Meta، با به‌روزرسانی خودکار اشتراک.
@@ -49,7 +53,7 @@
 
 ## 📥 دانلود مستقیم
 
-فایل‌های [آخرین نسخه](https://github.com/hiddify/hiddify-app/releases/latest):
+نسخهٔ HarmonyOS NEXT را از کد این مخزن بسازید. فایل‌های دیگر از [آخرین انتشار پروژهٔ اصلی](https://github.com/hiddify/hiddify-app/releases/latest) هستند.
 
 </div>
 
@@ -62,6 +66,10 @@
         </tr>
     </thead>
     <tbody align=left>
+        <tr>
+            <td>HarmonyOS NEXT (ARM64)</td>
+            <td><a href="docs/harmonyos-port.md">ساخت و امضای HAP</a></td>
+        </tr>
         <tr>
             <td>Android</td>
             <td>

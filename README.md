@@ -17,15 +17,23 @@
 
 ## What is the Hiddify app?
 
-The Hiddify app is a free, open-source and ad-free proxy and VPN client for **Android, iOS, Windows, macOS and Linux**. It is built on [sing-box](https://github.com/SagerNet/sing-box) and works with almost every protocol and subscription format, so you can use it with any proxy panel, including [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager).
+The Hiddify app is a free, open-source and ad-free proxy and VPN client for **Android, HarmonyOS NEXT, iOS, Windows, macOS and Linux**. It is built on [sing-box](https://github.com/SagerNet/sing-box) and works with almost every protocol and subscription format, so you can use it with any proxy panel, including [Hiddify Manager](https://github.com/hiddify/Hiddify-Manager).
 
 <div align=center>
 <img width=90% alt="Hiddify app" src="docs/demo-en.webp">
 </div>
 
+## HarmonyOS NEXT
+
+This fork adds native VPN support for **ARM64 phones running HarmonyOS 6.1.1 (API 24) or later**. The `harmony` branch supports VPN mode only. Subscription import, VPN connections, web browsing and returning to the app with the VPN running have been tested on a phone.
+
+1. Follow the [HarmonyOS build and installation guide](docs/harmonyos-port.md) to create a signed HAP for your device.
+2. Tap **+** and enter a subscription URL manually, or choose the clipboard option and tap the system **Paste** button.
+3. Select the profile, tap **Connect** and approve the VPN request. Open a page in your browser, then return to Hiddify to check the connection.
+
 ## 🚀 Main features
 
-- ✈️ **One app on every device:** Android (phones and Android TV), iOS, Windows, macOS and Linux.
+- ✈️ **One app on every device:** Android (phones and Android TV), HarmonyOS NEXT, iOS, Windows, macOS and Linux.
 - 🎁 **Free profiles:** connect without a server of your own with the built-in free WARP and Psiphon profiles.
 - 🟡 **Many protocols:** VLESS, VMess, Trojan, Reality, Shadowsocks, Hysteria2, TUIC, WireGuard, SSH, AnyTLS and more, with the latest [Xray-core](https://github.com/XTLS/Xray-core) and sing-box features such as [VLESS encryption](https://github.com/hiddify/hiddify-sing-box/blob/v5/docs/hiddify/features/protocols/vless-encryption.en.md).
 - 🔗 **Every subscription format:** sing-box, V2Ray (Base64 or plain links), Clash and Clash Meta, with automatic subscription updates.
@@ -43,7 +51,7 @@ The Hiddify app is a free, open-source and ad-free proxy and VPN client for **An
 
 ## 📥 Direct download
 
-Files from the [latest release](https://github.com/hiddify/hiddify-app/releases/latest):
+Build the HarmonyOS NEXT app from source. The other downloads come from the [latest upstream release](https://github.com/hiddify/hiddify-app/releases/latest).
 
 <div align=left>
 <table>
@@ -54,6 +62,10 @@ Files from the [latest release](https://github.com/hiddify/hiddify-app/releases/
         </tr>
     </thead>
     <tbody align=left>
+        <tr>
+            <td>HarmonyOS NEXT (ARM64)</td>
+            <td><a href="docs/harmonyos-port.md">Build and sign the HAP</a></td>
+        </tr>
         <tr>
             <td>Android</td>
             <td>
@@ -109,7 +121,7 @@ bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/downloa
 
 ## ⚙️ Installation and tutorials
 
-Step-by-step guides for every device, with pictures, are on our website:
+For HarmonyOS NEXT, see the [HAP installation steps](docs/harmonyos-port.md#3-sign-and-install-the-hap). The upstream website also provides illustrated tutorials.
 
 - [How to install the Hiddify app](https://hiddify.com/app/How-to-install-Hiddify-app/) (Android, iPhone, Windows, macOS, Linux)
 - [How to use the Hiddify app](https://hiddify.com/app/How-to-use-Hiddify-app/) (add a profile, connect, choose a server, settings)
