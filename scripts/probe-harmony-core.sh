@@ -40,23 +40,7 @@ export CC="$out/ohos-cc" CXX="$out/ohos-cxx"
 export CGO_LDFLAGS="-Wl,-z,max-page-size=16384"
 export GOFLAGS="${GOFLAGS:--p=6}"
 
-validate_elf() {
-  if ! "$sdk/llvm/bin/llvm-readelf" -h -d --version-info "$1" > "$1.elf.txt"; then
-    return 1
-  fi
-  grep -q 'Machine:.*AArch64' "$1.elf.txt" &&
-    grep -q 'Shared library: \[libc\.so\]' "$1.elf.txt" &&
-    ! grep -Eq 'GLIBC_|libc\.so\.6|ld-linux-aarch64' "$1.elf.txt"
-}
-
-validate_dlopen_tls() {
-  "$sdk/llvm/bin/llvm-readelf" -d -rW "$1" > "$1.tls.txt" || return 1
-  if grep -Eq '(STATIC_TLS|R_AARCH64_TLS_TPREL)' "$1.tls.txt" ||
-      ! grep -q 'R_AARCH64_TLSDESC' "$1.tls.txt"; then
-    echo "Not safe for dlopen on HarmonyOS: $1 (use scripts/prepare-harmony-go.sh)." >&2
-    return 1
-  fi
-}
+source "$repo/scripts/harmony-elf.sh"
 
 cat > "$out/smoke.go" <<'EOF'
 package main
@@ -96,18 +80,7 @@ if [[ "$mode" == "--foreground" ]]; then
     -ldflags='-s -w -checklinkname=0' -tags="$tags" -o "$lib" \
     "$repo/ohos/native/foreground/main.go" "$repo/ohos/native/foreground/vpn.go" \
     "$repo/ohos/native/foreground/vpn_network.go" "$repo/ohos/native/foreground/vpn_tun.go"
-  # Confirm that Go actually used the overlay even when the checkout was
-  # reached through a symlink (e.g. /tmp on macOS).
-  if ! LC_ALL=C grep -aFq 'invalid system TUN descriptor or name' "$lib"; then
-    echo 'HarmonyOS TUN overlay not linked in the native core.' >&2
-    exit 1
-  fi
-  validate_elf "$lib"
-  validate_dlopen_tls "$lib"
-  "$sdk/llvm/bin/llvm-readelf" --dyn-syms --wide "$lib" > "$lib.symbols.txt"
-  for symbol in setup freeString GetServerPublicKey AddGrpcClientPublicKey ohosVpnSetup ohosVpnCertificate ohosVpnTakeRequest ohosVpnAnswer ohosVpnStop ohosVpnFailed; do
-    grep -Eq "[[:space:]]${symbol}$" "$lib.symbols.txt"
-  done
+  validate_core "$lib"
   echo "PASS: authenticated foreground core for OHOS arm64: $lib"
   echo 'The VPN entry point must be called only by the OHOS VPN extension.'
   exit 0

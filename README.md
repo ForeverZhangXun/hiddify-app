@@ -27,7 +27,15 @@ The Hiddify app is a free, open-source and ad-free proxy and VPN client for **An
 
 This fork adds native VPN support for **ARM64 phones running HarmonyOS 6.1.1 (API 24) or later**. The `harmony` branch supports VPN mode only. Subscription import, VPN connections, web browsing and returning to the app with the VPN running have been tested on a phone.
 
-1. Follow the [HarmonyOS build and installation guide](docs/harmonyos-port.md) to create a signed HAP for your device.
+With Flutter OHOS, DevEco Studio and stock Go 1.27.5 installed, run this
+from the repository root. The first build prepares the toolchain and native
+libraries. Repeat the command to reuse unchanged build stages.
+
+```bash
+bash scripts/build-harmony.sh --no-codesign
+```
+
+1. Configure [debug signing and SDK paths](docs/harmonyos-port.md#one-command-build), then run `bash scripts/build-harmony.sh` to produce `build/ohos/hap/entry-default-signed.hap`.
 2. Tap **+** and enter a subscription URL manually, or choose the clipboard option and tap the system **Paste** button.
 3. Select the profile, tap **Connect** and approve the VPN request. Open a page in your browser, then return to Hiddify to check the connection.
 

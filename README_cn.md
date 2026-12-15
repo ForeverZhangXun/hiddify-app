@@ -27,7 +27,13 @@ Hiddify 应用是一款免费、开源、无广告的代理和 VPN 客户端，�
 
 本仓库的 `harmony` 分支新增了鸿蒙原生支持，适用于 **HarmonyOS 6.1.1（API 24）及以上的 ARM64 手机**。目前仅支持系统 VPN 模式。已在真机验证订阅导入、连接节点、浏览网页和切回应用后保持连接。
 
-1. **安装**　按[鸿蒙构建与安装指南](docs/harmonyos-port.md)为手机构建并签名 HAP。
+安装 Flutter OHOS、DevEco Studio 和原版 Go 1.27.5 后，在仓库根目录运行以下命令。首次构建会准备工具链并编译三个原生库，再次运行时会复用未变化的构建结果。
+
+```bash
+bash scripts/build-harmony.sh --no-codesign
+```
+
+1. **安装**　按[鸿蒙构建指南](docs/harmonyos-port.md#one-command-build)配置 SDK 路径和调试签名，再运行 `bash scripts/build-harmony.sh` 生成可安装的 `build/ohos/hap/entry-default-signed.hap`。
 2. **导入订阅**　点击首页右上角的「＋」，选择「手动」填写订阅地址，或选择「剪贴板」后点击系统「粘贴」按钮。
 3. **连接**　选中订阅和节点，点击「连接」，按系统提示允许建立 VPN。
 4. **验证**　切到浏览器打开网页，再返回 Hiddify 检查连接状态。状态栏的 VPN 图标只能说明系统隧道已建立。

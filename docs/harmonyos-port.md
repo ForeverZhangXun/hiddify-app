@@ -18,6 +18,76 @@ sharing still need device testing.
 
 [中文快速开始](../README_cn.md#鸿蒙版快速开始) · [First connection](#first-connection)
 
+## One-command build
+
+Use macOS with Bash, Python 3.9+, Git, curl, shasum, Flutter OHOS
+`3.50.0+ohos-1.4.3`, DevEco Studio with API 26 and stock Go 1.27.5.
+The first source build needs GitHub SSH access for the recursive Core
+submodules and network access for the Go patch, modules, SQLite and packages.
+The script runs locally and does not install anything on a phone.
+
+From the repository root, adjust these defaults if needed. Set `OHOS_GO_ROOT`
+to the directory containing `bin/go` if the Go on PATH is a different version.
+
+```bash
+export FLUTTER_ROOT="$HOME/development/flutter-ohos-3.50.0-1.4.3"
+export TOOL_HOME=/Applications/DevEco-Studio.app/Contents
+# Optional for a non-default DevEco SDK location
+export DEVECO_SDK_HOME="$TOOL_HOME/sdk"
+# export OHOS_GO_ROOT=/path/to/stock-go1.27.5
+bash scripts/build-harmony.sh --no-codesign
+```
+
+This creates `build/ohos/hap/entry-default-unsigned.hap` and prepares the
+local build profile. Open `ohos/` in DevEco Studio, configure debug signing
+for your device, then run the following command for a signed debug HAP.
+
+```bash
+bash scripts/build-harmony.sh
+```
+
+The signed output is `build/ohos/hap/entry-default-signed.hap`. Continue
+with the [HDC installation steps](#3-sign-and-install-the-hap). The script
+checks the HAP for all three ARM64 libraries. Keep the local signing profile,
+generated overrides, build caches and binaries out of Git.
+
+### Incremental builds
+
+Run the same command after editing the app. The script prints `[build]` or
+`[reuse]` for each cached stage. It checks input and output hashes under
+`.dart_tool/harmony_build/` and still runs Flutter/Hvigor for the final HAP.
+
+| Stage | What causes it to run again |
+| --- | --- |
+| Go toolchain | Stock Go sources, version, executable or patch preparation script change |
+| Core | Core or nested module files, foreground Go code, TUN overlay, Go toolchain, native SDK or build checks change |
+| VPN bridge | Core binary, bridge sources, native SDK or link script change |
+| SQLite and local packages | Dependency preparation script, manifest or native SDK changes, or missing local profile |
+| Pub and generated Dart | SDK and package inputs, translation files, generator configuration, or Dart sources and tests change |
+
+Missing or modified cached outputs invalidate the corresponding stage.
+Use `--force` after changing build flags or SDK files in place. This reruns
+the wrapper stages while leaving compiler caches available. The script
+restores the original project lockfile and desktop plugin registrants on exit.
+If a submodule is checked out at a different revision, inspect
+`git submodule status --recursive` and preserve local work before switching revisions.
+
+### Reuse a locally built Core
+
+If a compatible Core is already available, this skips the Go toolchain and
+submodule steps. Use a trusted library built for this revision. Structural
+checks cover ARM64, OHOS linkage, TLS, the TUN overlay and required symbols.
+They cannot establish provenance or prove that the source revision matches.
+
+```bash
+bash scripts/build-harmony.sh --prebuilt-core ohos/entry/libs/arm64-v8a/libhiddify_core.so
+```
+
+Repeat the flag for subsequent builds that should use that binary.
+`--offline` selects cached packages for Dart pub resolution only. Other tools
+may still need network access. Run `bash scripts/build-harmony.sh --help`
+for options. The sections below document the individual steps for debugging.
+
 ## 1. Prepare Flutter and DevEco
 
 Run the commands from the repository root on macOS in the same shell.
