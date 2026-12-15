@@ -81,8 +81,8 @@ class PreferencesEntry<T, P> with InfraLogger {
     } else {
       value = input as T;
     }
-    if (await write(value)) return value;
-    return null;
+    if (!await write(value)) throw StateError('Could not apply preference $key');
+    return value;
   }
 
   Future<void> remove() async {

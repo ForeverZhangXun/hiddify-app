@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartx/dartx_io.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
@@ -10,8 +9,10 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/profile/add/profile_clipboard.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
+import 'package:hiddify/utils/document_picker.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -273,7 +274,8 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
     try {
       final routeRules = RouteRule(rules: state);
       final base64Data = base64.encode(utf8.encode(jsonEncode(routeRules.writeToJson())));
-      await Clipboard.setData(ClipboardData(text: 'hiddify:///settings/routing-options?routeRule=$base64Data'));
+      final link = 'hiddify:///settings/routing-options?routeRule=${Uri.encodeComponent(base64Data)}';
+      await Clipboard.setData(ClipboardData(text: link));
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.export.clipboard.success);
       return true;
     } on PlatformException {
@@ -290,10 +292,13 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
   Future<bool> importRulesFromClipboard() async {
     final t = ref.read(translationsProvider).requireValue;
     try {
-      final clipboardData = await Clipboard.getData(Clipboard.kTextPlain).then((value) => value?.text);
+      final clipboardData = await readProfileClipboard(harmony: PlatformUtils.isHarmonyOS);
       if (clipboardData == null) return false;
       final encodedBase64 = Uri.parse(clipboardData).queryParameters['routeRule'];
-      if (encodedBase64 == null) return false;
+      if (encodedBase64 == null) {
+        ref.read(inAppNotificationControllerProvider).showErrorToast(t.common.msg.import.failure);
+        return false;
+      }
       return await importRules(encodedBase64);
     } catch (e, st) {
       loggy.warning("error importing route rules from clipboard", e, st);
@@ -340,7 +345,7 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
     try {
       final bytes = utf8.encode(RouteRule(rules: state).writeToJson());
       // the picker writes the bytes itself, on every platform
-      final outputFile = await FilePicker.saveFile(fileName: 'route_rules.json', bytes: bytes);
+      final outputFile = await saveDocument(fileName: 'route_rules.json', bytes: bytes);
       if (outputFile == null) return false;
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.export.file.success);
       return true;
@@ -355,9 +360,9 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
   Future<bool> importRulesFromJsonFile() async {
     final t = ref.read(translationsProvider).requireValue;
     try {
-      final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+      final picked = await pickDocument(jsonOnly: true);
       if (picked == null) return false;
-      final bytes = await picked.readAsBytes();
+      final bytes = picked.bytes;
       final routeRules = RouteRule.fromJson(utf8.decode(bytes));
       state = _withBuiltins(routeRules.rules);
       await _updateFile();

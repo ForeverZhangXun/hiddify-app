@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -21,6 +20,8 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hiddify/utils/document_picker.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -852,7 +853,7 @@ class _ConfigActions extends HookConsumerWidget {
       try {
         final bytes = utf8.encode(json);
         // the picker writes the bytes itself, on every platform
-        final saved = await FilePicker.saveFile(fileName: _fileName, bytes: bytes);
+        final saved = await saveDocument(fileName: _fileName, bytes: bytes);
         if (saved == null) return;
         notifications.showSuccessToast(t.common.msg.export.file.success);
       } catch (_) {
@@ -860,7 +861,17 @@ class _ConfigActions extends HookConsumerWidget {
       }
     }
 
-    Future<void> shareText() => SharePlus.instance.share(ShareParams(text: json));
+    Future<void> shareText() async {
+      if (!PlatformUtils.isHarmonyOS) {
+        await SharePlus.instance.share(ShareParams(text: json));
+        return;
+      }
+      try {
+        await const MethodChannel('com.hiddify.app/platform').invokeMethod<void>('share_text', {'text': json});
+      } on PlatformException {
+        notifications.showErrorToast(t.common.msg.export.file.failure);
+      }
+    }
 
     {
       // one small row; each way out says in its name what it sends, the text or a file, and in

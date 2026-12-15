@@ -1151,6 +1151,7 @@
       "hidePassword": "隐藏密码"
     },
     "qrScanner": {
+      "failed": "二维码扫描失败，请重试。",
       "notFound": "此图片中未找到二维码"
     },
     "crashReport": {

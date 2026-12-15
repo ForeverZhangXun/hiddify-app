@@ -1771,6 +1771,7 @@
       "hidePassword": "Hide password"
     },
     "qrScanner": {
+      "failed": "Could not scan the QR code. Please try again.",
       "notFound": "No QR code found in this image"
     },
     "crashReport": {

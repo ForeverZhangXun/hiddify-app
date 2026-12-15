@@ -1,12 +1,15 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 abstract class UriUtils {
   static final loggy = infraLogger('UriUtils');
+  static const _harmonyHost = MethodChannel('com.hiddify.app/platform');
 
   static Future<bool> tryShareOrLaunchFile(Uri uri, {Uri? fileOrDir}) {
     if (Platform.isWindows || Platform.isLinux) {
@@ -20,6 +23,18 @@ abstract class UriUtils {
   /// opened; iOS answers it only for schemes in Info.plist (`mailto` is not). Opening just fails
   /// when no app takes it. Desktops check first, as in [tryLaunchAppOrWeb].
   static Future<bool> tryLaunch(Uri uri) async {
+    if (PlatformUtils.isHarmonyOS && (uri.isScheme('https') || uri.isScheme('http'))) {
+      if (uri.host.isEmpty) return false;
+      try {
+        return await _harmonyHost.invokeMethod<bool>('open_web_link', {'url': uri.toString()}) ?? false;
+      } on PlatformException catch (error) {
+        loggy.warning('HarmonyOS could not open the web link (${error.code})');
+        return false;
+      } on MissingPluginException {
+        loggy.warning('HarmonyOS web link handler is unavailable');
+        return false;
+      }
+    }
     try {
       loggy.debug("launching [$uri]");
       if (!Platform.isAndroid && !Platform.isIOS && !await canLaunchUrl(uri)) {

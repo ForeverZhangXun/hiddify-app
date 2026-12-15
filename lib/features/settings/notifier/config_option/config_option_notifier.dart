@@ -1,16 +1,18 @@
 import 'dart:convert';
 
 import 'package:dartx/dartx_io.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/connection/data/connection_data_providers.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/profile/add/profile_clipboard.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/document_picker.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:json_path/json_path.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -117,7 +119,7 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
       if (json == null) return false;
       final bytes = utf8.encode(json);
       // the picker writes the bytes itself, on every platform
-      final outputFile = await FilePicker.saveFile(fileName: 'options.json', bytes: bytes);
+      final outputFile = await saveDocument(fileName: 'options.json', bytes: bytes);
       if (outputFile == null) return false;
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.export.file.success);
       return true;
@@ -129,6 +131,7 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
   }
 
   Future<void> _importJson(String input) async {
+    var applied = false;
     if (jsonDecode(input) case final Map<String, dynamic> map) {
       for (final option in ConfigOptions.preferences.entries) {
         final query = option.key.split('.').map((e) => '["$e"]').join();
@@ -136,18 +139,20 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
         if (res?.value case final value?) {
           try {
             await ref.read(option.value.notifier).updateRaw(value);
-          } catch (e) {
-            loggy.debug("error updating [${option.key}]: $e", e);
+            applied = true;
+          } catch (_) {
+            loggy.warning("Could not import setting [${option.key}]");
           }
         }
       }
     }
+    if (!applied) throw const FormatException('No supported settings found');
   }
 
   Future<bool> importFromClipboard() async {
     final t = ref.read(translationsProvider).requireValue;
     try {
-      final input = await Clipboard.getData(Clipboard.kTextPlain).then((value) => value?.text);
+      final input = await readProfileClipboard(harmony: PlatformUtils.isHarmonyOS);
       if (input == null) return false;
       await _importJson(input);
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.import.success);
@@ -162,9 +167,9 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
   Future<bool> importFromJsonFile() async {
     final t = ref.read(translationsProvider).requireValue;
     try {
-      final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+      final picked = await pickDocument(jsonOnly: true);
       if (picked == null) return false;
-      final bytes = await picked.readAsBytes();
+      final bytes = picked.bytes;
       await _importJson(utf8.decode(bytes));
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.import.success);
       return true;

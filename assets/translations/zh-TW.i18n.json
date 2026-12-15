@@ -1150,6 +1150,7 @@
       "hidePassword": "隱藏密碼"
     },
     "qrScanner": {
+      "failed": "QR Code 掃描失敗，請再試一次。",
       "notFound": "此圖片中找不到 QR Code"
     },
     "crashReport": {

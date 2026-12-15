@@ -8,11 +8,17 @@ class AppTheme {
   final AppThemeMode mode;
   final String fontFamily;
 
+  // Clip child backgrounds to the same shape that paints the modal surface.
+  static const _bottomSheetTheme = BottomSheetThemeData(clipBehavior: Clip.antiAlias);
+  static const _dialogTheme = DialogThemeData(clipBehavior: Clip.antiAlias);
+
   ThemeData lightTheme(ColorScheme? lightColorScheme) {
     final ColorScheme scheme = lightColorScheme ?? ColorScheme.fromSeed(seedColor: const Color(0xFF293CA0));
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      bottomSheetTheme: _bottomSheetTheme,
+      dialogTheme: _dialogTheme,
       fontFamily: fontFamily,
       extensions: const <ThemeExtension<dynamic>>{ConnectionButtonTheme.light},
     );
@@ -24,6 +30,8 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      bottomSheetTheme: _bottomSheetTheme,
+      dialogTheme: _dialogTheme,
       scaffoldBackgroundColor: mode.trueBlack ? Colors.black : scheme.surface,
       fontFamily: fontFamily,
       extensions: const <ThemeExtension<dynamic>>{ConnectionButtonTheme.light},

@@ -8,8 +8,13 @@ service and currently offers VPN mode only.
 A signed debug build was tested on a phone with a subscription. The phone
 connected to a server, loaded web pages and kept the VPN running when the
 app returned to the foreground. Wi-Fi and cellular handoffs, IPv6 and DNS
-routing still need separate device tests. Deep links, file import, QR scanning
-and sharing need further plugin integration and testing.
+routing still need separate device tests. QR import uses the HarmonyOS
+Scan Kit system UI. Camera and album recognition still need device testing.
+Settings, routing rules and profile imports use the system document picker.
+Selected files must be nonempty and at most 64 MiB. Settings, routing rules
+and logs can be exported to a location chosen in the system save dialog.
+Clipboard imports use the system paste control. Deep links and end-to-end
+sharing still need device testing.
 
 [中文快速开始](../README_cn.md#鸿蒙版快速开始) · [First connection](#first-connection)
 
@@ -101,8 +106,9 @@ command. This produces `entry-default-unsigned.hap` for inspection.
 
 ## First connection
 
-1. Tap **+**. Enter the subscription URL manually, or use the clipboard
-   option and tap the system **Paste** button.
+1. Tap **+**. Enter the subscription URL manually, use the clipboard
+   option and tap **Paste**, or choose **QR code**. On the system scanner
+   screen, point the camera at the code or select an image from the album.
 2. Select a profile and server, tap **Connect** and grant VPN access when prompted.
 3. Open a page in a browser and return to Hiddify. Confirm the connection
    remains active. Tap **Disconnect** and check that the VPN indicator clears.

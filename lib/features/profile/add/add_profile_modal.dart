@@ -59,7 +59,10 @@ class AddProfileModal extends HookConsumerWidget {
           ? const ProfileLoading()
           : switch (currentWidget) {
               AddProfilePages.options => const AddProfileOptions(),
-              AddProfilePages.manual => const AddProfileManual(),
+              AddProfilePages.manual => const SingleChildScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                child: AddProfileManual(),
+              ),
             },
     );
   }

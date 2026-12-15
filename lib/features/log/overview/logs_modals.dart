@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/logger/logger_setup.dart';
@@ -17,6 +16,7 @@ import 'package:hiddify/features/log/overview/logs_overview_notifier.dart';
 import 'package:hiddify/features/log/overview/logs_page.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/document_picker.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -239,14 +239,14 @@ Future<bool> saveFileAs(
         ) ??
         false;
   }
-  if (!PlatformUtils.isDesktop) {
+  if (!PlatformUtils.isDesktop && !PlatformUtils.isHarmonyOS) {
     return UriUtils.tryShareOrLaunchFile(Uri.parse(file.path));
   }
 
   // Since file_picker 12 saveFile writes the bytes itself, on desktop too, and a cancelled dialog
   // gives null.
   try {
-    final saved = await FilePicker.saveFile(fileName: file.uri.pathSegments.last, bytes: await file.readAsBytes());
+    final saved = await saveDocument(fileName: file.uri.pathSegments.last, bytes: await file.readAsBytes());
     if (saved == null) return false;
     notifications.showSuccessToast(t.pages.logs.fileSaved);
     return true;

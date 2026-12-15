@@ -1,3 +1,5 @@
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/actions_at_closing.dart';
 import 'package:hiddify/core/router/dialog/widgets/action_at_closing_dialog.dart';
 import 'package:hiddify/core/router/dialog/widgets/admin_bg_service_dialogs.dart';
@@ -24,6 +26,7 @@ import 'package:hiddify/core/router/dialog/widgets/unknown_domains_warning_dialo
 import 'package:hiddify/core/router/dialog/widgets/window_closing_dialog.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
+import 'package:hiddify/features/common/ohos_qr_scanner.dart';
 import 'package:hiddify/features/common/qr_code_dialog.dart';
 import 'package:hiddify/features/common/qr_code_scanner_screen.dart';
 import 'package:hiddify/features/crash_report/widget/crash_report_dialog.dart';
@@ -42,6 +45,7 @@ import 'package:hiddify/features/screen_qr/widget/screen_qr_codes_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -70,6 +74,15 @@ class DialogNotifier extends _$DialogNotifier {
 
   /// [hint] says which code to scan.
   Future<String?> showQrScanner({String? hint}) async {
+    if (PlatformUtils.isHarmonyOS) {
+      return await scanHarmonyQrCode(
+        onFailure: () {
+          if (!ref.mounted) return;
+          final t = ref.read(translationsProvider).requireValue;
+          ref.read(inAppNotificationControllerProvider).showErrorToast(t.dialogs.qrScanner.failed);
+        },
+      );
+    }
     return await _show<String?>(QrCodeScannerDialog(hint: hint));
   }
 

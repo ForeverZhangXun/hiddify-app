@@ -28,16 +28,14 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
     return await showModalBottomSheet<T>(
       context: context,
       useRootNavigator: true,
+      useSafeArea: child is AddProfileModal,
       constraints: BottomSheetConst.boxConstraints,
       isScrollControlled: isScrollControlled,
-      builder: (context) => ClipRRect(
-        borderRadius: BottomSheetConst.borderRadius,
-        child: Material(
-          child: Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-            child: child,
-          ),
-        ),
+      shape: const RoundedRectangleBorder(borderRadius: BottomSheetConst.borderRadius),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: child,
       ),
     ).then((value) {
       // ref.read(popupCountNotifierProvider.notifier).decrease();

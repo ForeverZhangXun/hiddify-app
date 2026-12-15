@@ -10,6 +10,7 @@ import 'package:hiddify/features/profile/add/profile_clipboard.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/screen_qr/notifier/screen_qr_notifier.dart';
+import 'package:hiddify/utils/document_picker.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,14 +92,27 @@ class FixBtns extends ConsumerWidget {
             title: t.common.file,
             icon: Icons.insert_drive_file,
             onTap: () async {
-              final picked = await pickProfileFile();
-              if (picked == null) return;
-              final bytes = await picked.readAsBytes();
-              final notifier = ref.read(addProfileNotifierProvider.notifier);
-              if (picked.extension?.toLowerCase() == 'zip') {
-                notifier.addArchive(bytes, name: picked.name.replaceFirst(RegExp(r'\.zip$', caseSensitive: false), ''));
-              } else {
-                notifier.addClipboard(decodeTextBytes(bytes));
+              try {
+                final ({String name, Uint8List bytes})? document;
+                if (PlatformUtils.isHarmonyOS) {
+                  document = await pickDocument();
+                } else {
+                  final picked = await pickProfileFile();
+                  if (picked == null) return;
+                  document = (name: picked.name, bytes: await picked.readAsBytes());
+                }
+                if (!context.mounted || document == null) return;
+                final notifier = ref.read(addProfileNotifierProvider.notifier);
+                final zip = RegExp(r'\.zip$', caseSensitive: false);
+                if (zip.hasMatch(document.name)) {
+                  notifier.addArchive(document.bytes, name: document.name.replaceFirst(zip, ''));
+                } else {
+                  notifier.addClipboard(decodeTextBytes(document.bytes));
+                }
+              } catch (_) {
+                if (context.mounted) {
+                  ref.read(inAppNotificationControllerProvider).showErrorToast(t.common.msg.import.failure);
+                }
               }
             },
           ),
@@ -119,8 +133,8 @@ class FixBtns extends ConsumerWidget {
                   return;
                 }
                 final cr = await ref.read(dialogNotifierProvider.notifier).showQrScanner();
-                if (cr == null) return;
-                add.addClipboard(cr);
+                if (!context.mounted || cr == null) return;
+                await add.addClipboard(cr);
               },
             ),
           ],
